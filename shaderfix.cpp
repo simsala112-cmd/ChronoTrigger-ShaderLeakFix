@@ -72,6 +72,8 @@ static void logf(const char* fmt, ...) {
     fclose(f);
 }
 
+#include "menufix.h"                           // second fix: menu windows that write to freed memory
+
 // ---------------------------------------------------------------- the fix
 static const char kCreate[] = "?createWithFilenames@GLProgram@cocos2d@@SAPAV12@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@0@Z";
 static const char kGetOrCreate[] = "?getOrCreateWithGLProgram@GLProgramState@cocos2d@@SAPAV12@PAVGLProgram@2@@Z";
@@ -199,8 +201,10 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID) {
         GetModuleFileNameA(nullptr, exe, MAX_PATH);
         const char* leaf = strrchr(exe, '\\');
         leaf = leaf ? leaf + 1 : exe;
-        if (_stricmp(leaf, "Chrono Trigger.exe") == 0)
+        if (_stricmp(leaf, "Chrono Trigger.exe") == 0) {
             logf(patchImports() ? "loaded, import table redirected" : "loaded, imports not found: game left untouched");
+            logf(mf_install((BYTE*)GetModuleHandleW(nullptr)) ? "menu fix on" : "menu fix off: different game version");
+        }
     }
     return TRUE;
 }
